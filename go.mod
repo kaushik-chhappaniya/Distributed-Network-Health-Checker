@@ -2,7 +2,10 @@ module kaushik-chhappaniya/distributed-network-health-checker
 
 go 1.26.0
 
-require github.com/jackc/pgx/v5 v5.11.0
+require (
+	github.com/jackc/pgx/v5 v5.11.0
+	github.com/sirikothe/gotextfsm v1.2.0
+)
 
 require (
 	github.com/jackc/pgpassfile v1.0.0 // indirect

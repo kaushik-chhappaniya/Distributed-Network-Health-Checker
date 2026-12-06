@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+
+    <title>System Health | Distributed Network Health Checker</title>
+
+    <style>
+        :root {
+            --bg: #0b1220;
+            --card: #111c2e;
+            --border: #23334b;
+            --text: #e5edf8;
+            --muted: #91a2ba;
+            --accent: #38bdf8;
+            --green: #34d399;
+            --red: #fb7185;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 15% 10%, #16304b 0, transparent 35%),
+                radial-gradient(circle at 85% 80%, #122d3b 0, transparent 35%),
+                var(--bg);
+            color: var(--text);
+            font-family: Inter, system-ui, -apple-system,
+                         BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            width: min(900px, 90%);
+            margin: auto;
+            padding: 45px 0;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 65px;
+        }
+
+        .brand {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .brand span {
+            color: var(--accent);
+        }
+
+        .back-link {
+            color: var(--muted);
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .back-link:hover {
+            color: var(--accent);
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .eyebrow {
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: clamp(28px, 5vw, 42px);
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .status-card {
+            background: rgba(17, 28, 46, 0.9);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 45px 25px;
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--green);
+        }
+
+        .status-icon {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--green);
+            font-size: 35px;
+        }
+
+        .status-title {
+            color: var(--green);
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .status-description {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .status-meta {
+            margin-top: 28px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .status-meta strong {
+            color: var(--text);
+            margin-left: 5px;
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--muted);
+            margin: 35px 0 15px;
+            text-transform: uppercase;
+        }
+
+        .checks {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .check-card {
+            background: rgba(17, 28, 46, 0.85);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .check-info h3 {
+            font-size: 14px;
+            margin-bottom: 7px;
+        }
+
+        .check-info p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .check-status {
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            border-radius: 20px;
+            padding: 6px 10px;
+            white-space: nowrap;
+        }
+
+        .check-status.error {
+            color: var(--red);
+            background: rgba(251, 113, 133, 0.1);
+            border-color: rgba(251, 113, 133, 0.2);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 35px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            cursor: pointer;
+            background: #15344a;
+            color: var(--accent);
+            border: 1px solid #28516b;
+            padding: 12px 22px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #1b425d;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .home-button {
+            background: transparent;
+            border-color: var(--border);
+            color: var(--muted);
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            margin-top: 60px;
+            padding-top: 22px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                margin-bottom: 45px;
+            }
+
+            .checks {
+                grid-template-columns: 1fr;
+            }
+
+            .status-card {
+                padding: 35px 15px;
+            }
+
+            .status-meta {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <header>
+        <div class="brand">
+            <span>◈</span> DNHC / NETWORK SYSTEMS
+        </div>
+
+        <a href="/" class="back-link">← Back to Home</a>
+    </header>
+
+    <section class="hero">
+        <div class="eyebrow">System Monitoring</div>
+
+        <h1>Health Overview</h1>
+
+        <p class="subtitle">
+            Real-time health status of the Distributed Network Health Checker.
+        </p>
+    </section>
+
+    <section class="status-card">
+
+        <div class="status-icon" id="statusIcon">✓</div>
+
+        <div class="status-title" id="statusTitle">
+            CHECKING...
+        </div>
+
+        <p class="status-description" id="statusDescription">
+            Fetching the latest application health status.
+        </p>
+
+        <div class="status-meta">
+            <span>
+                Last Checked:
+                <strong id="lastChecked">--</strong>
+            </span>
+
+            <span>
+                Endpoint:
+                <strong>/health</strong>
+            </span>
+
+            <span>
+                Auto Refresh:
+                <strong>10 seconds</strong>
+            </span>
+        </div>
+
+    </section>
+
+    <div class="section-label">Service Status</div>
+
+    <section class="checks">
+
+        <div class="check-card">
+            <div class="check-info">
+                <h3>Application</h3>
+                <p>Main application availability</p>
+            </div>
+            <span class="check-status" id="appStatus">CHECKING</span>
+        </div>
+
+        <div class="check-card">
+            <div class="check-info">
+                <h3>Health Endpoint</h3>
+                <p>HTTP health check response</p>
+            </div>
+            <span class="check-status" id="endpointStatus">CHECKING</span>
+        </div>
+
+    </section>
+
+    <div class="actions">
+
+        <button id="refreshBtn" onclick="checkHealth()">
+            ↻ Refresh Status
+        </button>
+
+        <a href="/">
+            <button class="home-button">
+                ← Home
+            </button>
+        </a>
+
+    </div>
+
+    <footer>
+        Distributed Network Health Checker · Powered by Go
+    </footer>
+
+</main>
+
+<script>
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    async function checkHealth() {
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = "Checking...";
+
+        const statusTitle = document.getElementById("statusTitle");
+        const statusIcon = document.getElementById("statusIcon");
+        const statusDescription = document.getElementById("statusDescription");
+
+        try {
+            const response = await fetch("/health", {
+                method: "GET",
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Health check failed: HTTP " + response.status);
+            }
+
+            // The endpoint may return plain text or JSON.
+            const result = await response.text();
+
+            let isHealthy = true;
+
+            try {
+                const json = JSON.parse(result);
+
+                // Adapt this condition to your actual JSON response.
+                if (json.status) {
+                    isHealthy = json.status.toLowerCase() === "healthy" ||
+                                json.status.toLowerCase() === "ok";
+                }
+            } catch (_) {
+                // A successful HTTP response is treated as healthy
+                // for plain-text health endpoints.
+            }
+
+            updateStatus(isHealthy);
+
+        } catch (error) {
+            updateStatus(false);
+            console.error("Health check error:", error);
+
+        } finally {
+            document.getElementById("lastChecked").textContent =
+                new Date().toLocaleTimeString();
+
+            refreshBtn.disabled = false;
+            refreshBtn.textContent = "↻ Refresh Status";
+        }
+    }
+
+    function updateStatus(healthy) {
+        const statusTitle = document.getElementById("statusTitle");
+        const statusIcon = document.getElementById("statusIcon");
+        const statusDescription = document.getElementById("statusDescription");
+
+        const appStatus = document.getElementById("appStatus");
+        const endpointStatus = document.getElementById("endpointStatus");
+
+        if (healthy) {
+            statusTitle.textContent = "HEALTHY";
+            statusIcon.textContent = "✓";
+
+            statusDescription.textContent =
+                "Your application is up and responding successfully.";
+
+            appStatus.textContent = "OPERATIONAL";
+            endpointStatus.textContent = "RESPONDING";
+
+            appStatus.classList.remove("error");
+            endpointStatus.classList.remove("error");
+
+            statusTitle.style.color = "#34d399";
+            statusIcon.style.color = "#34d399";
+            statusIcon.style.borderColor = "rgba(52,211,153,0.35)";
+
+        } else {
+            statusTitle.textContent = "UNHEALTHY";
+            statusIcon.textContent = "!";
+
+            statusDescription.textContent =
+                "Unable to successfully retrieve the application health status.";
+
+            appStatus.textContent = "UNAVAILABLE";
+            endpointStatus.textContent = "FAILED";
+
+            appStatus.classList.add("error");
+            endpointStatus.classList.add("error");
+
+            statusTitle.style.color = "#fb7185";
+            statusIcon.style.color = "#fb7185";
+            statusIcon.style.borderColor = "rgba(251,113,133,0.35)";
+        }
+    }
+
+    // Initial health check
+    checkHealth();
+
+    // Automatic refresh every 10 seconds
+    setInterval(checkHealth, 10000);
+</script>
+
+</body>
+</html>
