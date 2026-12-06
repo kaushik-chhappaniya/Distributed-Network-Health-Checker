@@ -12,8 +12,10 @@ RUN ls -la /app
 COPY internal/ ./internal/
 COPY utils/ ./utils/
 COPY cmd/ ./cmd/
+COPY web/ ./web/
 # Build both the API server and the CLI
 RUN CGO_ENABLED=0 GOOS=linux go build -o api ./cmd/api/main.go
+# CLI 
 RUN CGO_ENABLED=0 GOOS=linux go build -o health-checker ./cmd/health-checker/main.go
 
 # ----- Stage 2 :  Final lightweight execution environment ------

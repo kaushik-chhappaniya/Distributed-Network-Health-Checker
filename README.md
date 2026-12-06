@@ -242,6 +242,30 @@ make run-health-check
 
 ## 🛠️ Project Structure & File Index
 
+### Project Packages Structure
+
+### File Index
+
+`go list ./...`
+
+kaushik-chhappaniya/distributed-network-health-checker/cmd/api
+kaushik-chhappaniya/distributed-network-health-checker/cmd/composegen
+kaushik-chhappaniya/distributed-network-health-checker/cmd/health-checker
+kaushik-chhappaniya/distributed-network-health-checker/internal/api/docs
+kaushik-chhappaniya/distributed-network-health-checker/internal/api/handler
+kaushik-chhappaniya/distributed-network-health-checker/internal/api/router
+kaushik-chhappaniya/distributed-network-health-checker/internal/app
+kaushik-chhappaniya/distributed-network-health-checker/internal/compose
+kaushik-chhappaniya/distributed-network-health-checker/internal/db
+kaushik-chhappaniya/distributed-network-health-checker/internal/discovery
+kaushik-chhappaniya/distributed-network-health-checker/internal/mappers
+kaushik-chhappaniya/distributed-network-health-checker/internal/models
+kaushik-chhappaniya/distributed-network-health-checker/internal/ping
+kaushik-chhappaniya/distributed-network-health-checker/utils/logger
+kaushik-chhappaniya/distributed-network-health-checker/utils/parser
+kaushik-chhappaniya/distributed-network-health-checker/utils/ping_helper
+kaushik-chhappaniya/distributed-network-health-checker/web
+
 ```text
 Distributed-Network-Health-Checker/
 ├── cmd/
